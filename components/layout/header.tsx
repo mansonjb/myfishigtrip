@@ -7,12 +7,14 @@ import {
   tripsListUrl,
   gearListUrl,
   speciesListUrl,
+  mapUrl,
 } from "@/lib/routes";
 import { LanguageSwitcher } from "./language-switcher";
 
 export function Header({ locale, currentPath }: { locale: Locale; currentPath: string }) {
   const dict = getDict(locale);
   const links = [
+    { href: mapUrl(locale), label: dict.map },
     { href: tripsListUrl(locale), label: dict.fishingTrips },
     { href: spotsListUrl(locale), label: dict.fishingSpots },
     { href: gearListUrl(locale), label: dict.fishingGear },

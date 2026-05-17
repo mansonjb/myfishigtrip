@@ -6,3 +6,6 @@ out
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# Intermediate scraped data — public/data/*.geojson is the deployable output
+/data/generated/

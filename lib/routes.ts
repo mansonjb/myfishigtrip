@@ -6,6 +6,7 @@ export const SEGMENTS = {
     spots: "fishing-spots",
     gear: "fishing-gear",
     species: "fish-species",
+    map: "map",
     about: "about",
     disclosure: "affiliate-disclosure",
     privacy: "privacy-policy",
@@ -15,6 +16,7 @@ export const SEGMENTS = {
     spots: "spots-peche",
     gear: "materiel-peche",
     species: "poissons",
+    map: "carte",
     about: "a-propos",
     disclosure: "divulgation-affiliation",
     privacy: "politique-confidentialite",
@@ -24,6 +26,7 @@ export const SEGMENTS = {
     spots: "angelplaetze",
     gear: "angelausruestung",
     species: "fischarten",
+    map: "karte",
     about: "ueber-uns",
     disclosure: "affiliate-offenlegung",
     privacy: "datenschutz",
@@ -33,6 +36,7 @@ export const SEGMENTS = {
     spots: "lugares-pesca",
     gear: "equipo-pesca",
     species: "especies-peces",
+    map: "mapa",
     about: "sobre-nosotros",
     disclosure: "divulgacion-afiliacion",
     privacy: "politica-privacidad",
@@ -85,6 +89,10 @@ export function speciesListUrl(locale: Locale): string {
 
 export function speciesUrl(locale: Locale, slug: string): string {
   return localePath(locale, SEGMENTS[locale].species, slug);
+}
+
+export function mapUrl(locale: Locale): string {
+  return localePath(locale, SEGMENTS[locale].map);
 }
 
 export function homeUrl(locale: Locale): string {

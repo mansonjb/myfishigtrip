@@ -17,6 +17,7 @@ import {
   spotUrl,
   gearUrl,
   speciesUrl,
+  mapUrl,
 } from "@/lib/routes";
 import { absoluteUrl } from "@/lib/utils";
 
@@ -50,6 +51,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Home + main lists
   collect({ en: homeUrl("en"), fr: homeUrl("fr"), de: homeUrl("de"), es: homeUrl("es") }, "weekly", 1);
+  collect({ en: mapUrl("en"), fr: mapUrl("fr"), de: mapUrl("de"), es: mapUrl("es") }, "weekly", 0.9);
   collect({ en: tripsListUrl("en"), fr: tripsListUrl("fr"), de: tripsListUrl("de"), es: tripsListUrl("es") });
   collect({ en: spotsListUrl("en"), fr: spotsListUrl("fr"), de: spotsListUrl("de"), es: spotsListUrl("es") });
   collect({ en: gearListUrl("en"), fr: gearListUrl("fr"), de: gearListUrl("de"), es: gearListUrl("es") });

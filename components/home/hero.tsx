@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import { Locale, getDict } from "@/lib/i18n";
 import { CTAButton } from "@/components/ui/cta-button";
-import { tripsListUrl, gearListUrl } from "@/lib/routes";
+import { tripsListUrl, gearListUrl, mapUrl } from "@/lib/routes";
 
 export function HomeHero({ locale }: { locale: Locale }) {
   const dict = getDict(locale);
@@ -34,7 +34,10 @@ export function HomeHero({ locale }: { locale: Locale }) {
           </button>
         </div>
         <div className="mt-6 flex flex-wrap gap-3">
-          <CTAButton href={tripsListUrl(locale)} variant="primary">
+          <CTAButton href={mapUrl(locale)} variant="primary">
+            {dict.map}
+          </CTAButton>
+          <CTAButton href={tripsListUrl(locale)} variant="secondary">
             {dict.explore}
           </CTAButton>
           <CTAButton href={gearListUrl(locale)} variant="ghost" className="bg-white/10 text-white border-white/20 hover:bg-white/20">
