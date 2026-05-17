@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #FAFAF7;
+  --foreground: #102A43;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-feature-settings: "ss01", "cv11";
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer components {
+  .container-tight {
+    @apply max-w-5xl mx-auto px-4;
+  }
+  .container-wide {
+    @apply max-w-7xl mx-auto px-4;
+  }
+  .prose-fishing h2 {
+    @apply text-2xl font-display font-semibold text-navy mt-10 mb-4;
+  }
+  .prose-fishing h3 {
+    @apply text-xl font-display font-semibold text-navy mt-6 mb-2;
+  }
+  .prose-fishing p {
+    @apply text-navy/85 leading-relaxed mb-4;
+  }
+}

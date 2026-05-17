@@ -1,0 +1,285 @@
+import { GearItem } from "@/types";
+
+export const commonGear = {
+  surfRod: {
+    name: {
+      en: "Surf casting rod (12–14 ft)",
+      fr: "Canne surfcasting (3,90–4,20 m)",
+      de: "Brandungsrute (12–14 ft)",
+      es: "Caña de surfcasting (3,90–4,20 m)",
+    },
+    category: "rod",
+    reason: {
+      en: "Reach the breaking waves and cover distance from sandy beaches.",
+      fr: "Atteindre les bancs au-delà des vagues, et tenir la distance sur le sable.",
+      de: "Erreicht die brechenden Wellen vom Strand aus.",
+      es: "Alcanza las olas rompientes desde la playa.",
+    },
+    priority: "essential" as const,
+    fishingType: "surfcasting",
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=surf+casting+rod",
+  },
+  spinningReel: {
+    name: {
+      en: "Saltwater spinning reel (5000–8000)",
+      fr: "Moulinet spinning sel (5000–8000)",
+      de: "Salzwasser-Stationärrolle (5000–8000)",
+      es: "Carrete spinning salada (5000–8000)",
+    },
+    category: "reel",
+    reason: {
+      en: "Salt-resistant drag for chasing predators on the coast.",
+      fr: "Frein anti-corrosion pour les carnassiers de bord de mer.",
+      de: "Salzwasserfeste Bremse für Raubfische.",
+      es: "Freno anticorrosión para depredadores costeros.",
+    },
+    priority: "essential" as const,
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=saltwater+spinning+reel",
+  },
+  bassLures: {
+    name: {
+      en: "Sea bass lure pack (15–30 g jerkbaits and surface)",
+      fr: "Kit de leurres bar (15–30 g jerkbaits et surface)",
+      de: "Wolfsbarsch-Köder-Set (15–30 g)",
+      es: "Pack de señuelos para lubina (15–30 g)",
+    },
+    category: "lures",
+    reason: {
+      en: "The bread-and-butter of European bass fishing.",
+      fr: "L'indispensable de la pêche du bar européen.",
+      de: "Standard für den europäischen Wolfsbarsch.",
+      es: "Lo básico para la lubina europea.",
+    },
+    priority: "essential" as const,
+    fishingType: "bass",
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=sea+bass+lures",
+  },
+  polarized: {
+    name: {
+      en: "Polarized sunglasses",
+      fr: "Lunettes polarisées",
+      de: "Polarisationsbrille",
+      es: "Gafas polarizadas",
+    },
+    category: "accessory",
+    reason: {
+      en: "Cut surface glare to spot fish and read water.",
+      fr: "Couper les reflets pour lire l'eau et voir les poissons.",
+      de: "Reflexionen reduzieren, Fische erkennen.",
+      es: "Reduce reflejos para detectar peces y leer el agua.",
+    },
+    priority: "recommended" as const,
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=polarized+fishing+sunglasses",
+  },
+  pliers: {
+    name: {
+      en: "Saltwater pliers",
+      fr: "Pince inox pour la pêche en mer",
+      de: "Salzwasser-Anglerzange",
+      es: "Alicates de pesca de acero",
+    },
+    category: "tool",
+    reason: {
+      en: "Unhook fish safely and crush barbs.",
+      fr: "Décrocher en sécurité et écraser les ardillons.",
+      de: "Sicheres Lösen und Widerhaken andrücken.",
+      es: "Desanzuelar con seguridad y aplastar el arpón.",
+    },
+    priority: "essential" as const,
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=saltwater+fishing+pliers",
+  },
+  headlamp: {
+    name: {
+      en: "Headlamp (red mode)",
+      fr: "Lampe frontale (mode rouge)",
+      de: "Stirnlampe (Rotlicht)",
+      es: "Linterna frontal (modo rojo)",
+    },
+    category: "accessory",
+    reason: {
+      en: "Dawn and dusk sessions are when fish feed best.",
+      fr: "Les sessions aube/crépuscule sont les plus productives.",
+      de: "Morgen- und Abendsessions sind am produktivsten.",
+      es: "Las sesiones de amanecer y atardecer son las más productivas.",
+    },
+    priority: "recommended" as const,
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=fishing+headlamp",
+  },
+  waders: {
+    name: {
+      en: "Breathable chest waders",
+      fr: "Waders respirants",
+      de: "Atmungsaktive Wathose",
+      es: "Vadeadores transpirables",
+    },
+    category: "clothing",
+    reason: {
+      en: "Stay dry while wading rocky points or estuaries.",
+      fr: "Rester au sec sur les pointes rocheuses ou les estuaires.",
+      de: "Trocken bleiben beim Waten an Felsspitzen oder Mündungen.",
+      es: "Mantenerse seco en puntas rocosas o estuarios.",
+    },
+    priority: "recommended" as const,
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=breathable+chest+waders",
+  },
+  flyRod: {
+    name: {
+      en: "Fly rod 9 ft #6–8",
+      fr: "Canne à mouche 9 pieds #6–8",
+      de: "Fliegenrute 9 ft #6–8",
+      es: "Caña de mosca 9 pies #6–8",
+    },
+    category: "rod",
+    reason: {
+      en: "A versatile weight for trout streams to small saltwater.",
+      fr: "Polyvalent, de la rivière à truite à la pêche en mer légère.",
+      de: "Vielseitig, von Forellenbach bis leichtes Salzwasser.",
+      es: "Versátil, desde río de truchas hasta agua salada ligera.",
+    },
+    priority: "essential" as const,
+    fishingType: "fly",
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=fly+rod+9ft+6+weight",
+  },
+  carpRod: {
+    name: {
+      en: "Carp rod 12 ft 3.0 lb test",
+      fr: "Canne carpe 12 pieds 3,0 lb",
+      de: "Karpfenrute 12 ft 3,0 lb",
+      es: "Caña de carpa 12 pies 3,0 lb",
+    },
+    category: "rod",
+    reason: {
+      en: "Cast feeders and boilies at distance, fight big carp.",
+      fr: "Lancer loin et combattre les grosses carpes.",
+      de: "Weite Würfe und Drill großer Karpfen.",
+      es: "Lanzar lejos y combatir carpas grandes.",
+    },
+    priority: "essential" as const,
+    fishingType: "carp",
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=carp+rod+12ft+3lb",
+  },
+  rodCase: {
+    name: {
+      en: "Hard-shell rod travel case",
+      fr: "Tube rigide pour transport de cannes",
+      de: "Harter Rutenkoffer",
+      es: "Tubo rígido para transporte de cañas",
+    },
+    category: "travel",
+    reason: {
+      en: "Protect your rods on planes, trains and rough roads.",
+      fr: "Protéger vos cannes en avion, train et trajets difficiles.",
+      de: "Schutz für Ruten auf Reisen.",
+      es: "Protege tus cañas en aviones y trayectos.",
+    },
+    priority: "recommended" as const,
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=hard+rod+travel+case",
+  },
+  travelRod: {
+    name: {
+      en: "Multi-piece travel rod",
+      fr: "Canne voyage multi-brins",
+      de: "Mehrteilige Reiserute",
+      es: "Caña de viaje multi-tramos",
+    },
+    category: "rod",
+    reason: {
+      en: "Packs into carry-on without sacrificing action.",
+      fr: "Tient dans un bagage cabine sans sacrifier l'action.",
+      de: "Passt ins Handgepäck.",
+      es: "Cabe en equipaje de mano.",
+    },
+    priority: "essential" as const,
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=travel+fishing+rod",
+  },
+  tackleBox: {
+    name: {
+      en: "Waterproof tackle box",
+      fr: "Boîte à leurres étanche",
+      de: "Wasserdichte Köderbox",
+      es: "Caja de señuelos estanca",
+    },
+    category: "storage",
+    reason: {
+      en: "Keep hooks and lures dry and salt-free.",
+      fr: "Garder hameçons et leurres au sec, à l'abri du sel.",
+      de: "Hält Haken und Köder trocken.",
+      es: "Mantén anzuelos y señuelos secos.",
+    },
+    priority: "recommended" as const,
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=waterproof+tackle+box",
+  },
+  braidedLine: {
+    name: {
+      en: "Braided line 0.18–0.25 mm",
+      fr: "Tresse 0,18–0,25 mm",
+      de: "Geflochtene Schnur 0,18–0,25 mm",
+      es: "Línea trenzada 0,18–0,25 mm",
+    },
+    category: "line",
+    reason: {
+      en: "Thin diameter for distance, no stretch for instant strikes.",
+      fr: "Diamètre fin pour la distance, sans élasticité.",
+      de: "Dünn, ohne Dehnung, große Wurfweite.",
+      es: "Diámetro fino y sin elasticidad.",
+    },
+    priority: "essential" as const,
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=braided+fishing+line",
+  },
+  fluoroLeader: {
+    name: {
+      en: "Fluorocarbon leader 20–40 lb",
+      fr: "Bas de ligne fluorocarbone 20–40 lb",
+      de: "Fluorocarbon-Vorfach 20–40 lb",
+      es: "Bajo de línea de fluorocarbono 20–40 lb",
+    },
+    category: "line",
+    reason: {
+      en: "Near-invisible in water for spooky fish.",
+      fr: "Quasi invisible dans l'eau pour les poissons méfiants.",
+      de: "Nahezu unsichtbar.",
+      es: "Casi invisible en el agua.",
+    },
+    priority: "recommended" as const,
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=fluorocarbon+leader",
+  },
+  boatJigs: {
+    name: {
+      en: "Slow pitch and vertical jigs 80–250 g",
+      fr: "Jigs slow et verticaux 80–250 g",
+      de: "Slow-Pitch- und Vertikal-Jigs 80–250 g",
+      es: "Jigs slow y verticales 80–250 g",
+    },
+    category: "lures",
+    reason: {
+      en: "The standard for boat fishing rocky bottoms.",
+      fr: "Standard pour la pêche au bateau sur fonds rocheux.",
+      de: "Standard für Bootsangeln über Felsboden.",
+      es: "Estándar para pesca en barco sobre fondos rocosos.",
+    },
+    priority: "essential" as const,
+    fishingType: "boat",
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=slow+pitch+jig",
+  },
+  hatBuff: {
+    name: {
+      en: "Wide-brim hat and UV buff",
+      fr: "Chapeau à larges bords et tour de cou UV",
+      de: "Breiter Hut und UV-Schlauchtuch",
+      es: "Sombrero ancho y braga UV",
+    },
+    category: "clothing",
+    reason: {
+      en: "Sun protection saves your trip on long days.",
+      fr: "Protection solaire indispensable lors des longues sessions.",
+      de: "Sonnenschutz für lange Tage.",
+      es: "Protección solar para días largos.",
+    },
+    priority: "recommended" as const,
+    amazonAffiliateUrl: "https://www.amazon.com/s?k=fishing+sun+hat",
+  },
+};
+
+export function asGearList(...items: GearItem[]): GearItem[] {
+  return items;
+}
