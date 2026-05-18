@@ -1,23 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl, { Map as MLMap, GeoJSONSource, LngLatLike } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Locale, getDict } from "@/lib/i18n";
+import { FILTER_COUNTRIES } from "@/lib/map-data";
+
+type SpotFeature = {
+  type: "Feature";
+  geometry: { type: "Point"; coordinates: [number, number] };
+  properties: {
+    id: string;
+    name: string | null;
+    country: string | null;
+    countryCode: string | null;
+    source: "curated" | "osm";
+    href?: string;
+  };
+};
 
 type FeatureCollection = {
   type: "FeatureCollection";
-  features: Array<{
-    type: "Feature";
-    geometry: { type: "Point"; coordinates: [number, number] };
-    properties: {
-      id: string;
-      name: string | null;
-      country: string | null;
-      source: "curated" | "osm";
-      href?: string;
-    };
-  }>;
+  features: SpotFeature[];
 };
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
@@ -33,10 +37,44 @@ export function SpotMap({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
+  const allRef = useRef<SpotFeature[]>(curated.features);
   const [ready, setReady] = useState(false);
-  const [total, setTotal] = useState<number>(curated.features.length);
+  const [allFeatures, setAllFeatures] = useState<SpotFeature[]>(curated.features);
+  const [selectedCountries, setSelectedCountries] = useState<Set<string>>(new Set());
+  const [showCurated, setShowCurated] = useState(true);
+  const [showOsm, setShowOsm] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(true);
   const dict = getDict(locale);
 
+  // Available countries with counts
+  const counts = useMemo(() => {
+    const byCountry: Record<string, number> = {};
+    let curatedN = 0;
+    let osmN = 0;
+    for (const f of allFeatures) {
+      const cc = f.properties.countryCode ?? "??";
+      byCountry[cc] = (byCountry[cc] ?? 0) + 1;
+      if (f.properties.source === "curated") curatedN++;
+      else osmN++;
+    }
+    return { byCountry, curated: curatedN, osm: osmN, total: allFeatures.length };
+  }, [allFeatures]);
+
+  // Filtered features computed from filter state
+  const filtered = useMemo(() => {
+    return allFeatures.filter((f) => {
+      const src = f.properties.source;
+      if (src === "curated" && !showCurated) return false;
+      if (src === "osm" && !showOsm) return false;
+      if (selectedCountries.size > 0) {
+        const cc = f.properties.countryCode ?? "";
+        if (!selectedCountries.has(cc)) return false;
+      }
+      return true;
+    });
+  }, [allFeatures, selectedCountries, showCurated, showOsm]);
+
+  // Init the map once
   useEffect(() => {
     if (!ref.current || mapRef.current) return;
 
@@ -156,14 +194,14 @@ export function SpotMap({
         const coords = (f.geometry as any).coordinates.slice() as [number, number];
         const name = props.name || (props.source === "osm" ? "OSM fishing spot" : "Spot");
         const country = props.country
-          ? `<div style="color:#102A43cc;font-size:11px;margin-top:2px">${escapeHtml(props.country)}</div>`
+          ? `<div style="color:#102A43cc;font-size:11px;margin-top:2px">${escapeHtml(String(props.country))}</div>`
           : "";
         const link = props.href
-          ? `<a href="${escapeHtml(props.href)}" style="display:inline-block;margin-top:8px;color:#D98C3A;font-weight:500;font-size:12px">→ ${escapeHtml(dict.readMore)}</a>`
+          ? `<a href="${escapeHtml(String(props.href))}" style="display:inline-block;margin-top:8px;color:#D98C3A;font-weight:500;font-size:12px">→ ${escapeHtml(dict.readMore)}</a>`
           : `<div style="margin-top:6px;color:#102A4380;font-size:11px;font-style:italic">OpenStreetMap</div>`;
         const html = `
           <div style="font-family:Inter,system-ui,sans-serif;padding:4px 2px;min-width:160px">
-            <div style="font-weight:600;color:#102A43;font-size:13px">${escapeHtml(name)}</div>
+            <div style="font-weight:600;color:#102A43;font-size:13px">${escapeHtml(String(name))}</div>
             ${country}
             ${link}
           </div>`;
@@ -184,21 +222,6 @@ export function SpotMap({
       }
 
       setReady(true);
-
-      // Lazy-load OSM data after the map is rendered.
-      fetch(OSM_DATA_URL)
-        .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-        .then((osm: FeatureCollection) => {
-          if (!mapRef.current) return;
-          const merged: FeatureCollection = {
-            type: "FeatureCollection",
-            features: [...curated.features, ...osm.features],
-          };
-          const src = map.getSource("spots") as GeoJSONSource;
-          src.setData(merged as any);
-          setTotal(merged.features.length);
-        })
-        .catch((err) => console.error("Failed to load OSM spots:", err));
     });
 
     return () => {
@@ -208,25 +231,156 @@ export function SpotMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Separate effect: fetch OSM data in parallel with map init
+  useEffect(() => {
+    let cancelled = false;
+    fetch(OSM_DATA_URL)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((osm: FeatureCollection) => {
+        if (cancelled) return;
+        const merged = [...curated.features, ...osm.features];
+        allRef.current = merged;
+        setAllFeatures(merged);
+      })
+      .catch((err) => console.error("Failed to load OSM spots:", err));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Update source data when filter changes
+  useEffect(() => {
+    if (!ready || !mapRef.current) return;
+    const src = mapRef.current.getSource("spots") as GeoJSONSource | undefined;
+    if (!src) return;
+    src.setData({
+      type: "FeatureCollection",
+      features: filtered,
+    } as any);
+  }, [filtered, ready]);
+
+  function toggleCountry(code: string) {
+    setSelectedCountries((prev) => {
+      const next = new Set(prev);
+      if (next.has(code)) next.delete(code);
+      else next.add(code);
+      return next;
+    });
+  }
+
+  function clearCountries() {
+    setSelectedCountries(new Set());
+  }
+
+  const filteredTotal = filtered.length;
+
   return (
     <div className="relative w-full h-[calc(100vh-4rem)] min-h-[520px] bg-sand">
       <div ref={ref} style={{ width: "100%", height: "100%" }} />
-      <div className="absolute top-4 left-4 z-10 bg-white/95 backdrop-blur rounded-2xl border border-navy/10 shadow-lg px-4 py-3 max-w-[calc(100vw-2rem)] md:max-w-sm">
-        <div className="font-display font-semibold text-navy text-lg leading-tight">
-          {dict.fishingSpots}
+
+      {/* Floating panel */}
+      <div className="absolute top-4 left-4 z-10 bg-white/95 backdrop-blur rounded-2xl border border-navy/10 shadow-lg max-w-[calc(100vw-2rem)] md:max-w-xs">
+        <div className="px-4 py-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="font-display font-semibold text-navy text-lg leading-tight">
+                {dict.fishingSpots}
+              </div>
+              <div className="text-navy/70 text-xs mt-0.5">
+                {filteredTotal.toLocaleString(locale)} / {counts.total.toLocaleString(locale)} spots
+              </div>
+            </div>
+            <button
+              onClick={() => setPanelOpen((v) => !v)}
+              className="text-navy/60 hover:text-accent text-xs font-medium px-2 py-1 rounded-lg hover:bg-sand"
+              aria-expanded={panelOpen}
+            >
+              {panelOpen ? "−" : "+"}
+            </button>
+          </div>
+          <div className="mt-2 flex items-center gap-3 text-[11px] text-navy/70">
+            <span className="flex items-center gap-1.5">
+              <span className="inline-block w-2.5 h-2.5 rounded-full bg-accent border border-white shadow" />
+              Curated ({counts.curated})
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="inline-block w-2 h-2 rounded-full bg-river border border-white shadow" />
+              OSM ({counts.osm.toLocaleString(locale)})
+            </span>
+          </div>
         </div>
-        <div className="text-navy/70 text-xs mt-1">{total.toLocaleString(locale)} spots</div>
-        <div className="mt-2 flex items-center gap-3 text-[11px] text-navy/70">
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block w-2.5 h-2.5 rounded-full bg-accent border border-white shadow" />
-            Curated
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block w-2 h-2 rounded-full bg-river border border-white shadow" />
-            OpenStreetMap
-          </span>
-        </div>
+
+        {panelOpen ? (
+          <div className="border-t border-navy/10 px-4 py-3 max-h-[60vh] overflow-y-auto">
+            <div className="text-[11px] uppercase tracking-wide text-navy/50 font-medium mb-2">
+              Source
+            </div>
+            <div className="flex flex-col gap-1.5 mb-3">
+              <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={showCurated}
+                  onChange={() => setShowCurated((v) => !v)}
+                  className="accent-accent"
+                />
+                <span className="text-navy">Curated</span>
+              </label>
+              <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={showOsm}
+                  onChange={() => setShowOsm((v) => !v)}
+                  className="accent-accent"
+                />
+                <span className="text-navy">OpenStreetMap</span>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between mb-2">
+              <div className="text-[11px] uppercase tracking-wide text-navy/50 font-medium">
+                Country
+              </div>
+              {selectedCountries.size > 0 ? (
+                <button
+                  onClick={clearCountries}
+                  className="text-[11px] text-accent hover:underline"
+                >
+                  clear
+                </button>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {FILTER_COUNTRIES.map((c) => {
+                const n = counts.byCountry[c.code] ?? 0;
+                const active = selectedCountries.has(c.code);
+                return (
+                  <button
+                    key={c.code}
+                    onClick={() => toggleCountry(c.code)}
+                    disabled={n === 0}
+                    className={
+                      "inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-medium border transition-colors " +
+                      (active
+                        ? "bg-accent text-white border-accent"
+                        : n === 0
+                        ? "bg-sand/60 text-navy/30 border-navy/10 cursor-not-allowed"
+                        : "bg-white text-navy border-navy/15 hover:border-accent")
+                    }
+                  >
+                    <span>{c.flag}</span>
+                    <span>{c.code}</span>
+                    <span className={active ? "opacity-80" : "text-navy/40"}>
+                      {n.toLocaleString(locale)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
       </div>
+
       {!ready ? (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="bg-white/90 rounded-xl px-4 py-2 text-sm text-navy/70 shadow">

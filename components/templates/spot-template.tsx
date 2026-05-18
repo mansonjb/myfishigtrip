@@ -3,9 +3,14 @@ import { Locale, getDict, t, getSlug } from "@/lib/i18n";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import dynamic from "next/dynamic";
 import { SpotHero } from "@/components/spots/spot-hero";
 import { SpotQuickFacts } from "@/components/spots/spot-quick-facts";
-import { MapPlaceholder } from "@/components/spots/map-placeholder";
+
+const SpotMiniMap = dynamic(
+  () => import("@/components/map/spot-mini-map").then((m) => m.SpotMiniMap),
+  { ssr: false }
+);
 import { Stay22Widget } from "@/components/affiliate/stay22-widget";
 import { GearChecklistBlock } from "@/components/affiliate/gear-checklist-block";
 import { PlacesBlock } from "@/components/spots/places-block";
@@ -58,7 +63,11 @@ export function SpotTemplate({
 
         <section className="mb-12">
           <SectionHeader title={dict.map} />
-          <MapPlaceholder location={spot.stay22Location} />
+          <SpotMiniMap
+            lat={spot.coordinates.lat}
+            lng={spot.coordinates.lng}
+            label={t(spot.name, locale)}
+          />
         </section>
 
         <section className="mb-12 prose-fishing">
