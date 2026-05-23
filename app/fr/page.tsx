@@ -1,4 +1,4 @@
-import { HomeTemplate } from "@/components/templates/home-template";
+import { HomeV2Template } from "@/components/templates/home-v2-template";
 import { buildMetadata } from "@/lib/seo";
 import { getDict } from "@/lib/i18n";
 import type { Metadata } from "next";
@@ -21,5 +21,5 @@ export function generateMetadata(): Metadata {
 }
 
 export default function Page() {
-  return <HomeTemplate locale="fr" />;
+  return <HomeV2Template locale="fr" />;
 }
